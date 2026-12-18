@@ -82,6 +82,12 @@ APPLIANCE_SENSOR_TYPES = [
         icon="mdi:alert-circle-outline",
     ),
     SensorEntityDescription(
+        # The number of errors, the errors themselves are in an attribute
+        key="activeErrors",
+        name="Active Errors",
+        icon="mdi:alert-circle-outline",
+    ),
+    SensorEntityDescription(
         key="outdoorTemperatureInformation.applianceOutdoorTemperature",
         name="Outdoor Temperature",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
