@@ -303,6 +303,15 @@ class RemehaHomeAPI:
         response.raise_for_status()
         return await response.json()
 
+    async def async_get_active_errors(self, appliance_id: str) -> list:
+        """Get the errors that are active on an appliance, an empty list if none."""
+        response = await self._async_api_request(
+            "GET",
+            f"/appliances/{appliance_id}/activeerrors",
+        )
+        response.raise_for_status()
+        return await response.json()
+
     async def async_get_consumption_data_for_today(self, appliance_id: str) -> dict:
         """Get technical information for an appliance."""
         today = datetime.now().replace(

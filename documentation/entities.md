@@ -54,6 +54,7 @@ The entities that the integration creates, per climate zone, hot water zone, app
     - The thermal mode (e.g. heating, cooling or idle)
     - The operating mode (e.g. AutomaticHeating): what the appliance is set to do, where the thermal mode shows what it is doing now
     - The error status reported by Remeha (e.g. Running)
+    - The number of active errors, with the errors as Remeha sends them in the `errors` attribute. They are updated every 15 minutes, and right away when the error status changes.
     - The outdoor temperature measured by the appliance, and the outdoor temperature from the Remeha cloud (disabled by default)
     - Holiday mode (binary sensor), with the scheduled `start_date` and `end_date` as attributes, and actions to schedule and cancel a holiday. After a holiday, the integration sets the zones back to their modes. See [Holiday mode](holiday-mode.md).
     - The energy consumed and delivered today for heating, hot water and cooling, for the appliance as a whole (disabled by default)

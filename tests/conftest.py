@@ -72,6 +72,7 @@ def mock_api(dashboard) -> MagicMock:
     api.async_get_consumption_data_for_today.return_value = load_fixture(
         "consumption.json"
     )
+    api.async_get_active_errors.return_value = []
     # Asked for yesterday after midnight, also when a test passes midnight by chance
     api.async_get_consumption_data_for_range.return_value = {"data": []}
     api.async_get_heating_curve.return_value = load_fixture("heating_curve.json")
