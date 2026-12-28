@@ -22,3 +22,6 @@ updates:
       python:
         patterns:
           - "*"
+    ignore:
+      # Follows the version that Home Assistant pins, see requirements_test.txt
+      - dependency-name: "habluetooth"

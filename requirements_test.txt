@@ -1,1 +1,5 @@
 pytest-homeassistant-custom-component==0.13.375
+# Not a requirement of its own: the version that Home Assistant 2026.10.4 pins in its
+# package constraints. Newer versions, such as 10.0, no longer have the recover_adapter
+# that the test plugin patches, so every test fails before it starts.
+habluetooth==7.1.2
