@@ -27,7 +27,8 @@ The [API documentation](documentation/api.md) describes the calls and responses.
 The coordinator fetches:
 - the dashboard every 60 seconds: the appliances with their climate zones and hot water zones;
 - the technical information and the activities once, and the activities again after a change;
-- the energy consumption and the heating curve every 15 minutes.
+- the energy consumption and the heating curve every 15 minutes;
+- the active errors every 15 minutes, and when the error status in the dashboard changes.
 
 Each appliance is a device.
 Its climate zones, hot water zones and producers (such as the heat pump and the gas boiler of a hybrid system) are separate devices linked to it.

@@ -91,8 +91,15 @@ async def async_setup_entry(
                 # It would always be unknown, also remove the one created before
                 _async_remove_sensor(hass, appliance_id, entity_description.key)
                 continue
+            if (
+                entity_description.key == "activeErrors"
+                and appliance_id in coordinator.active_errors_unsupported
+            ):
+                continue
             entities.append(
-                RemehaHomeSensor(coordinator, appliance_id, entity_description)
+                _sensor_class(entity_description)(
+                    coordinator, appliance_id, entity_description
+                )
             )
 
         for climate_zone in appliance["climateZones"]:
@@ -292,6 +299,21 @@ class RemehaHomeClockProgramSensor(RemehaHomeSensor):
         return {"program": program, "schedule": schedule}
 
 
+class RemehaHomeActiveErrorsSensor(RemehaHomeSensor):
+    """The number of active errors of an appliance, with the errors as an attribute."""
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the number of active errors, None when they aren't known."""
+        errors = super().native_value
+        return None if errors is None else len(errors)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the active errors as Remeha sends them."""
+        return {"errors": (self._data or {}).get("activeErrors")}
+
+
 CLOCK_PROGRAM_KEYS = {
     "activeDwhTimeProgramNumber",
     "activeHeatingClimateTimeProgramNumber",
@@ -304,4 +326,6 @@ def _sensor_class(
     """Return the sensor class for an entity description."""
     if entity_description.key in CLOCK_PROGRAM_KEYS:
         return RemehaHomeClockProgramSensor
+    if entity_description.key == "activeErrors":
+        return RemehaHomeActiveErrorsSensor
     return RemehaHomeSensor

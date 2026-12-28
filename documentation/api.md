@@ -378,6 +378,16 @@ Returns the name of the appliance and its gateways.
 ```
 </details>
 
+### Active errors
+```http
+GET /appliances/{appliance_id}/activeerrors
+```
+
+Returns a list with the errors that are active on the appliance.
+Without errors the list is empty: `[]`, measured on a De Dietrich heat pump (EHC-05) with an IoT-01 gateway.
+The fields of an error aren't known yet, because no response with an active error has been captured.
+This request comes from the [lowtide-lab fork](https://github.com/lowtide-lab/remeha_home_baxi_hvac).
+
 ### Pre-heat
 ```http
 POST /appliances/{appliance_id}/preheat

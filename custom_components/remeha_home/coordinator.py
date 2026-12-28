@@ -166,6 +166,11 @@ class RemehaHomeUpdateCoordinator(DataUpdateCoordinator):
         self.heating_curve_unsupported: set[str] = set()
         self.activities_data: dict[str, list] = {}
         self.activities_last_update: dict[str, datetime] = {}
+        # The active errors of each appliance, and the error status and time of the
+        # last request, see _async_update_active_errors
+        self.active_errors_data: dict[str, list] = {}
+        self.active_errors_last_update: dict[str, tuple[object, datetime]] = {}
+        self.active_errors_unsupported: set[str] = set()
         # The switching points of the active clock program of each zone
         self.time_program_data: dict[str, dict] = {}
         # The details of each solar thermal system: temperatures and pump speed
@@ -242,6 +247,9 @@ class RemehaHomeUpdateCoordinator(DataUpdateCoordinator):
                     appliance_id,
                     async_redact_data(self.technical_info[appliance_id], TO_REDACT),
                 )
+
+            await self._async_update_active_errors(appliance, now)
+            appliance["activeErrors"] = self.active_errors_data.get(appliance_id)
 
             # Only update appliance usage data every 15 minutes
             if (appliance_id not in self.appliance_last_consumption_data_update) or (
@@ -518,6 +526,64 @@ class RemehaHomeUpdateCoordinator(DataUpdateCoordinator):
             APPLIANCE_CONSUMPTION_DEFAULT_DATA
         )
         self.appliance_consumption_data_date[appliance_id] = today
+
+    async def _async_update_active_errors(self, appliance: dict, now: datetime) -> None:
+        """Request the active errors of an appliance every 15 minutes.
+
+        They are also requested when the error status in the dashboard changes, so a
+        new error shows up right away. A failed request keeps the last known errors
+        and is tried again at the next interval.
+        """
+        appliance_id = appliance["applianceId"]
+        if appliance_id in self.active_errors_unsupported:
+            return
+
+        error_status = appliance.get("errorStatus")
+        if last_update := self.active_errors_last_update.get(appliance_id):
+            last_status, last_time = last_update
+            if error_status == last_status and now - last_time < timedelta(
+                minutes=14, seconds=45
+            ):
+                return
+
+        self.active_errors_last_update[appliance_id] = (error_status, now)
+        try:
+            errors = await self.api.async_get_active_errors(appliance_id)
+        except (ClientError, TimeoutError) as err:
+            # An appliance that never answered and has no such request isn't asked again
+            if (
+                isinstance(err, ClientResponseError)
+                and err.status in (400, 404)
+                and appliance_id not in self.active_errors_data
+            ):
+                self.active_errors_unsupported.add(appliance_id)
+                _LOGGER.info(
+                    "Active errors are not available for appliance %s: %s",
+                    appliance_id,
+                    err,
+                )
+                return
+            _LOGGER.warning(
+                "Failed to request the active errors of appliance %s: %r",
+                appliance_id,
+                err,
+            )
+            return
+
+        if not isinstance(errors, list):
+            _LOGGER.warning(
+                "Unexpected active errors for appliance %s: %s",
+                appliance_id,
+                type(errors).__name__,
+            )
+            return
+
+        _LOGGER.debug(
+            "Requested the active errors of appliance %s: %s",
+            appliance_id,
+            async_redact_data(errors, TO_REDACT),
+        )
+        self.active_errors_data[appliance_id] = errors
 
     async def _async_update_heating_curve(
         self, climate_zone_id: str, now: datetime
